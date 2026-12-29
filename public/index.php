@@ -10,6 +10,7 @@ $roles = new Role($pdo);
 $activites = new Activite($pdo);
 $auth = new AuthController($pdo, $utilisateurs, $activites);
 $benevoleController = new BenevoleController($pdo, $utilisateurs, $benevoles);
+$participationController = new ParticipationController(new Participation($pdo), $benevoles);
 $utilisateurController = new UtilisateurController($pdo, $utilisateurs, $roles, $activites);
 $roleController = new RoleController($pdo, $roles, $activites);
 $statistiqueController = new StatistiqueController($pdo, $utilisateurs, $activites);
@@ -101,6 +102,9 @@ switch ($page) {
         break;
     case 'conventions':
         $conventionController->index();
+        break;
+    case 'mes_participations':
+        $participationController->index();
         break;
     case 'gestion_partenaires':
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {

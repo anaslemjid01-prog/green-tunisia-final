@@ -25,6 +25,9 @@
                 <a class="nav-link <?= $activePage === 'partenaires' ? 'active' : '' ?>" href="/?page=partenaires">Partenaires</a>
                 <a class="nav-link <?= $activePage === 'conventions' ? 'active' : '' ?>" href="/?page=conventions">Conventions</a>
                 <a class="nav-link <?= $activePage === 'chatbot' ? 'active' : '' ?>" href="/?page=chatbot">GREEN AI</a>
+                <?php if (!empty($_SESSION['user_id']) && strtolower((string) ($_SESSION['role'] ?? '')) === 'bénévole'): ?>
+                    <a class="nav-link <?= $activePage === 'mes_participations' ? 'active' : '' ?>" href="/?page=mes_participations">Mes participations</a>
+                <?php endif; ?>
             </div>
             <div class="navbar-nav ms-auto align-items-lg-center">
                 <?php if (!empty($_SESSION['user_id'])): ?>
