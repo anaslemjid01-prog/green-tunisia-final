@@ -1,4 +1,4 @@
-<?php $error = flash('error'); ?>
+<?php $error = flash('error'); $success = flash('success'); ?>
 <!doctype html>
 <html lang="fr">
 <head>
@@ -22,6 +22,7 @@
         <h1 class="login-title">Connexion</h1>
         <p class="login-subtitle">Connectez-vous à votre compte GREEN TUNISIA</p>
         <?php if ($error): ?><div class="alert alert-danger"><?= e($error) ?></div><?php endif; ?>
+        <?php if ($success): ?><div class="alert alert-success"><?= e($success) ?></div><?php endif; ?>
         <form method="post" action="/?page=login">
             <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
             <div class="login-form-group">
@@ -42,7 +43,8 @@
                 <span>Se connecter</span>
                 <i class="bi bi-arrow-right"></i>
             </button>
-            <p class="login-footer-text mt-4"><a href="/?page=partenaires">Découvrir nos partenaires</a></p>
+            <p class="login-footer-text mt-4"><a href="/?page=register">Créer un compte bénévole</a></p>
+            <p class="login-footer-text"><a href="/?page=partenaires">Découvrir nos partenaires</a></p>
         </form>
     </section>
 </main>

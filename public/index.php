@@ -5,9 +5,11 @@ declare(strict_types=1);
 require_once __DIR__ . '/../config/bootstrap.php';
 
 $utilisateurs = new Utilisateur($pdo);
+$benevoles = new Benevole($pdo);
 $roles = new Role($pdo);
 $activites = new Activite($pdo);
 $auth = new AuthController($pdo, $utilisateurs, $activites);
+$benevoleController = new BenevoleController($pdo, $utilisateurs, $benevoles);
 $utilisateurController = new UtilisateurController($pdo, $utilisateurs, $roles, $activites);
 $roleController = new RoleController($pdo, $roles, $activites);
 $statistiqueController = new StatistiqueController($pdo, $utilisateurs, $activites);
@@ -26,7 +28,7 @@ if ($page === 'logout') {
     $auth->logout();
 }
 
-$publicPages = ['login', 'partenaires', 'conventions', 'chatbot', 'chatbot_api'];
+$publicPages = ['login', 'register', 'partenaires', 'conventions', 'chatbot', 'chatbot_api'];
 if (!in_array($page, $publicPages, true)) {
     $auth->requireLogin();
 }
@@ -48,6 +50,12 @@ switch ($page) {
         break;
     case 'login':
         $auth->loginForm();
+        break;
+    case 'register':
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $benevoleController->register();
+        }
+        $benevoleController->registerForm();
         break;
     case 'dashboard':
         $statistiqueController->dashboard();
