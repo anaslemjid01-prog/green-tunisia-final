@@ -22,6 +22,13 @@ $donModel = new Don($pdo);
 $donateurModel = new Donateur($pdo);
 $donateurController = new DonateurController($donateurModel, $donModel);
 $donController = new DonController($pdo, $donModel, $donateurModel, $donateurController);
+$articleModel = new Article($pdo);
+$categorieModel = new Categorie($pdo);
+$avisModel = new Avis($pdo);
+$commentaireModel = new Commentaire($pdo);
+$articleController = new ArticleController($articleModel, $categorieModel, $avisModel, $commentaireModel);
+$categorieController = new CategorieController($categorieModel);
+$commentaireController = new CommentaireController($commentaireModel, $articleModel);
 $chatbotController = new ChatbotController(new ChatConversation($pdo));
 
 $defaultPage = !empty($_SESSION['user_id']) && is_admin() ? 'dashboard' : 'partenaires';
@@ -35,7 +42,7 @@ if ($page === 'logout') {
     $auth->logout();
 }
 
-$publicPages = ['login', 'register', 'partenaires', 'conventions', 'faire_don', 'chatbot', 'chatbot_api'];
+$publicPages = ['login', 'register', 'partenaires', 'conventions', 'faire_don', 'articles', 'article', 'chatbot', 'chatbot_api'];
 if (!in_array($page, $publicPages, true)) {
     $auth->requireLogin();
 }
@@ -46,6 +53,7 @@ $adminPages = [
     'benevole_create', 'benevole_edit', 'gestion_participations',
     'participation_create', 'participation_edit', 'statistiques_benevoles',
     'export_participations_pdf', 'gestion_donateurs', 'gestion_dons',
+    'gestion_articles', 'article_create', 'article_edit', 'gestion_categories', 'gestion_commentaires',
 ];
 if (in_array($page, $adminPages, true)) {
     $auth->requireAdmin();
@@ -117,6 +125,65 @@ switch ($page) {
         break;
     case 'conventions':
         $conventionController->index();
+        break;
+    case 'articles':
+        $articleController->index();
+        break;
+    case 'article':
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            if ($action === 'rate') {
+                $articleController->rate();
+            } elseif ($action === 'comment') {
+                $commentaireController->storePublic();
+            } else {
+                flash('error', 'Action invalide.');
+                redirect('/?page=articles');
+            }
+        }
+        $articleController->show();
+        break;
+    case 'gestion_articles':
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            if ($action === 'delete') {
+                $articleController->delete();
+            }
+            flash('error', 'Action invalide.');
+            redirect('/?page=gestion_articles');
+        }
+        $articleController->manage();
+        break;
+    case 'article_create':
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $articleController->store();
+        }
+        $articleController->createForm();
+        break;
+    case 'article_edit':
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $articleController->update();
+        }
+        $articleController->editForm();
+        break;
+    case 'gestion_categories':
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            if ($action === 'update') {
+                $categorieController->update();
+            } elseif ($action === 'delete') {
+                $categorieController->delete();
+            } elseif ($action === 'create') {
+                $categorieController->create();
+            } else {
+                flash('error', 'Action invalide.');
+                redirect('/?page=gestion_categories');
+            }
+        }
+        $categorieController->manage();
+        break;
+    case 'gestion_commentaires':
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $commentaireController->delete();
+        }
+        $commentaireController->manage();
         break;
     case 'faire_don':
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {

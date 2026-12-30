@@ -63,6 +63,21 @@
                         <i class="bi bi-cash-coin"></i><span>Dons</span>
                     </a>
                 </li>
+                <li class="sidebar-menu-item">
+                    <a href="/?page=gestion_articles" class="sidebar-menu-link <?= str_starts_with($activePage, 'article') || $activePage === 'gestion_articles' ? 'active' : '' ?>">
+                        <i class="bi bi-newspaper"></i><span>Articles</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="/?page=gestion_categories" class="sidebar-menu-link <?= $activePage === 'gestion_categories' ? 'active' : '' ?>">
+                        <i class="bi bi-tags"></i><span>Catégories</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="/?page=gestion_commentaires" class="sidebar-menu-link <?= $activePage === 'gestion_commentaires' ? 'active' : '' ?>">
+                        <i class="bi bi-chat-left-text"></i><span>Commentaires</span>
+                    </a>
+                </li>
             </ul>
         </div>
         <?php else: ?>
@@ -72,6 +87,7 @@
                 <li class="sidebar-menu-item"><a href="/?page=partenaires" class="sidebar-menu-link"><i class="bi bi-buildings"></i><span>Partenaires</span></a></li>
                 <li class="sidebar-menu-item"><a href="/?page=conventions" class="sidebar-menu-link"><i class="bi bi-file-earmark-text"></i><span>Conventions</span></a></li>
                 <li class="sidebar-menu-item"><a href="/?page=faire_don" class="sidebar-menu-link"><i class="bi bi-heart-fill"></i><span>Faire un don</span></a></li>
+                <li class="sidebar-menu-item"><a href="/?page=articles" class="sidebar-menu-link"><i class="bi bi-newspaper"></i><span>Articles</span></a></li>
             </ul>
         </div>
         <?php endif; ?>

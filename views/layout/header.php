@@ -10,5 +10,8 @@
     <link rel="stylesheet" href="/assets/libs/apexcharts/apexcharts.css">
     <link rel="stylesheet" href="/assets/css/main.css">
     <link rel="stylesheet" href="/assets/css/app.css">
+    <?php if (!empty($pageStylesheet)): ?>
+        <link rel="stylesheet" href="<?= e($pageStylesheet) ?>">
+    <?php endif; ?>
 </head>
 <body>
