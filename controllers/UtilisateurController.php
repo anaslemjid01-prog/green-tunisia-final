@@ -8,7 +8,8 @@ class UtilisateurController
         private PDO $pdo,
         private Utilisateur $utilisateurs,
         private Role $roles,
-        private Activite $activites
+        private Activite $activites,
+        private Benevole $benevoles
     ) {}
 
     public function index(): void
@@ -75,23 +76,60 @@ class UtilisateurController
         $nom = trim((string) ($_POST['nom'] ?? ''));
         $email = strtolower(trim((string) ($_POST['email'] ?? '')));
         $roleId = (int) ($_POST['id_role'] ?? 0);
+        $password = (string) ($_POST['mot_de_passe'] ?? '');
         if ($id <= 0 || $nom === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || $roleId <= 0) {
             flash('error', 'Données utilisateur invalides.');
             redirect('/?page=user_edit&id=' . $id);
+        }
+        if ($password !== '' && strlen($password) < 8) {
+            flash('error', 'Le nouveau mot de passe doit contenir au moins 8 caractères.');
+            redirect('/?page=user_edit&id=' . $id);
+        }
+        $user = $this->utilisateurs->getById($id);
+        if (!$user) {
+            flash('error', 'Utilisateur introuvable.');
+            redirect('/?page=users');
         }
         $existing = $this->utilisateurs->getByEmail($email);
         if ($existing && (int) $existing['id_user'] !== $id) {
             flash('error', 'Cette adresse email existe déjà.');
             redirect('/?page=user_edit&id=' . $id);
         }
-        $this->utilisateurs->update($id, ['nom' => $nom, 'email' => $email, 'id_role' => $roleId]);
-        $password = (string) ($_POST['mot_de_passe'] ?? '');
-        if ($password !== '') {
-            if (strlen($password) < 8) {
-                flash('error', 'Le nouveau mot de passe doit contenir au moins 8 caractères.');
+        $benevole = $this->benevoles->getByUserId($id);
+
+        if ($benevole) {
+            try {
+                $this->pdo->beginTransaction();
+                if (!$this->utilisateurs->update($id, [
+                    'nom' => $nom,
+                    'email' => $email,
+                    'id_role' => $roleId,
+                ])) {
+                    throw new RuntimeException('La mise à jour de l’utilisateur a échoué.');
+                }
+                if (!$this->benevoles->update((int) $benevole['id_benevole'], array_merge(
+                    $benevole,
+                    ['email' => $email]
+                ))) {
+                    throw new RuntimeException('La mise à jour de l’email du bénévole a échoué.');
+                }
+                if ($password !== '' && !$this->utilisateurs->updatePassword($id, $password)) {
+                    throw new RuntimeException('La mise à jour du mot de passe a échoué.');
+                }
+                $this->pdo->commit();
+            } catch (Throwable $exception) {
+                if ($this->pdo->inTransaction()) {
+                    $this->pdo->rollBack();
+                }
+                error_log('User edit with volunteer profile failed: ' . $exception->getMessage());
+                flash('error', 'Impossible de modifier l’utilisateur. Veuillez réessayer.');
                 redirect('/?page=user_edit&id=' . $id);
             }
-            $this->utilisateurs->updatePassword($id, $password);
+        } else {
+            $this->utilisateurs->update($id, ['nom' => $nom, 'email' => $email, 'id_role' => $roleId]);
+            if ($password !== '') {
+                $this->utilisateurs->updatePassword($id, $password);
+            }
         }
         $this->activites->create((int) $_SESSION['user_id'], 'Modification de l’utilisateur #' . $id);
         flash('success', 'Utilisateur modifié avec succès.');

@@ -7,6 +7,7 @@ class AuthController
     public function __construct(
         private PDO $pdo,
         private Utilisateur $utilisateurs,
+        private Benevole $benevoles,
         private Activite $activites
     ) {}
 
@@ -77,7 +78,12 @@ class AuthController
     public function profile(): void
     {
         $this->requireLogin();
-        $user = $this->utilisateurs->getById((int) $_SESSION['user_id']);
+        $userId = (int) $_SESSION['user_id'];
+        $user = $this->utilisateurs->getById($userId);
+        if (!$user) {
+            redirect('/?page=login');
+        }
+        $benevole = $this->benevoles->getByUserId($userId);
         require __DIR__ . '/../views/profile.php';
     }
 
@@ -90,34 +96,101 @@ class AuthController
         }
 
         $id = (int) $_SESSION['user_id'];
-        $nom = trim((string) ($_POST['nom'] ?? ''));
         $email = strtolower(trim((string) ($_POST['email'] ?? '')));
         $password = (string) ($_POST['mot_de_passe'] ?? '');
-
-        if ($nom === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            flash('error', 'Nom ou adresse email invalide.');
-            redirect('/?page=profil');
-        }
-        $existing = $this->utilisateurs->getByEmail($email);
-        if ($existing && (int) $existing['id_user'] !== $id) {
-            flash('error', 'Cette adresse email est déjà utilisée.');
-            redirect('/?page=profil');
-        }
+        $benevole = $this->benevoles->getByUserId($id);
 
         $current = $this->utilisateurs->getById($id);
-        $this->utilisateurs->update($id, [
-            'nom' => $nom,
-            'email' => $email,
-            'id_role' => (int) $current['id_role'],
-        ]);
-        if ($password !== '') {
-            if (strlen($password) < 8) {
+        if (!$current) {
+            flash('error', 'Compte utilisateur introuvable.');
+            redirect('/?page=profil');
+        }
+
+        if ($benevole) {
+            $nom = trim((string) ($_POST['nom'] ?? ''));
+            $prenom = trim((string) ($_POST['prenom'] ?? ''));
+            $telephone = trim((string) ($_POST['telephone'] ?? ''));
+            $confirmation = (string) ($_POST['confirmation'] ?? '');
+            $invalid = $nom === ''
+                || $prenom === ''
+                || !filter_var($email, FILTER_VALIDATE_EMAIL)
+                || strlen($email) > 150
+                || !preg_match('/^[2-9][0-9]{7}$/', $telephone)
+                || mb_strlen($nom) > 100
+                || mb_strlen($prenom) > 100
+                || mb_strlen($prenom . ' ' . $nom) > 150
+                || ($password !== '' && (strlen($password) < 8 || $password !== $confirmation))
+                || ($password === '' && $confirmation !== '');
+            if ($invalid) {
+                flash('error', 'Vérifiez les noms, l’email, le téléphone tunisien et le mot de passe.');
+                redirect('/?page=profil');
+            }
+
+            $stmt = $this->pdo->prepare(
+                'SELECT COUNT(*) FROM Utilisateur
+                 WHERE LOWER(email) = :email AND id_user <> :id_user'
+            );
+            $stmt->execute(['email' => $email, 'id_user' => $id]);
+            if ((int) $stmt->fetchColumn() > 0) {
+                flash('error', 'Cette adresse email est déjà utilisée.');
+                redirect('/?page=profil');
+            }
+
+            try {
+                $this->pdo->beginTransaction();
+                if (!$this->benevoles->update((int) $benevole['id_benevole'], [
+                    'nom' => $nom,
+                    'prenom' => $prenom,
+                    'email' => $email,
+                    'telephone' => $telephone,
+                ])) {
+                    throw new RuntimeException('La mise à jour du profil bénévole a échoué.');
+                }
+                if (!$this->utilisateurs->update($id, [
+                    'nom' => $prenom . ' ' . $nom,
+                    'email' => $email,
+                    'id_role' => (int) $current['id_role'],
+                ])) {
+                    throw new RuntimeException('La mise à jour du compte utilisateur a échoué.');
+                }
+                if ($password !== '' && !$this->utilisateurs->updatePassword($id, $password)) {
+                    throw new RuntimeException('La mise à jour du mot de passe a échoué.');
+                }
+                $this->pdo->commit();
+            } catch (Throwable $exception) {
+                if ($this->pdo->inTransaction()) {
+                    $this->pdo->rollBack();
+                }
+                error_log('Volunteer profile update failed: ' . $exception->getMessage());
+                flash('error', 'Impossible d’enregistrer le profil. Veuillez réessayer.');
+                redirect('/?page=profil');
+            }
+            $nomUtilisateur = $prenom . ' ' . $nom;
+        } else {
+            $nomUtilisateur = trim((string) ($_POST['nom'] ?? ''));
+            if ($nomUtilisateur === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                flash('error', 'Nom ou adresse email invalide.');
+                redirect('/?page=profil');
+            }
+            if ($password !== '' && strlen($password) < 8) {
                 flash('error', 'Le nouveau mot de passe doit contenir au moins 8 caractères.');
                 redirect('/?page=profil');
             }
-            $this->utilisateurs->updatePassword($id, $password);
+            $existing = $this->utilisateurs->getByEmail($email);
+            if ($existing && (int) $existing['id_user'] !== $id) {
+                flash('error', 'Cette adresse email est déjà utilisée.');
+                redirect('/?page=profil');
+            }
+            $this->utilisateurs->update($id, [
+                'nom' => $nomUtilisateur,
+                'email' => $email,
+                'id_role' => (int) $current['id_role'],
+            ]);
+            if ($password !== '') {
+                $this->utilisateurs->updatePassword($id, $password);
+            }
         }
-        $_SESSION['user_name'] = $nom;
+        $_SESSION['user_name'] = $nomUtilisateur;
         $_SESSION['user_email'] = $email;
         $this->activites->create($id, 'Modification du profil');
         flash('success', 'Profil enregistré avec succès.');
