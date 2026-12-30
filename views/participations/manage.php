@@ -2,6 +2,10 @@
 $pageTitle = 'Gestion des participations';
 $activePage = 'gestion_participations';
 $today = (new DateTimeImmutable('now', new DateTimeZone('Africa/Tunis')))->format('Y-m-d');
+$pdfUrl = '/?page=export_participations_pdf';
+if ($filterVolunteerId > 0) {
+    $pdfUrl .= '&id_benevole=' . $filterVolunteerId;
+}
 require __DIR__ . '/../layout/header.php';
 require __DIR__ . '/../layout/sidebar.php';
 ?>
@@ -10,7 +14,10 @@ require __DIR__ . '/../layout/sidebar.php';
 <main class="content-wrapper">
     <div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-2">
         <h1 class="page-title">Gestion des participations</h1>
-        <a class="btn btn-success" href="/?page=participation_create"><i class="bi bi-plus-circle me-1"></i>Ajouter une participation</a>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-outline-danger" href="<?= e($pdfUrl) ?>"><i class="bi bi-file-earmark-pdf me-1"></i>Exporter en PDF</a>
+            <a class="btn btn-success" href="/?page=participation_create"><i class="bi bi-plus-circle me-1"></i>Ajouter une participation</a>
+        </div>
     </div>
     <?php if ($message = flash('success')): ?><div class="alert alert-success"><?= e($message) ?></div><?php endif; ?>
     <?php if ($message = flash('error')): ?><div class="alert alert-danger"><?= e($message) ?></div><?php endif; ?>

@@ -39,6 +39,11 @@
                     </a>
                 </li>
                 <li class="sidebar-menu-item">
+                    <a href="/?page=statistiques_benevoles" class="sidebar-menu-link <?= $activePage === 'statistiques_benevoles' ? 'active' : '' ?>">
+                        <i class="bi bi-graph-up"></i><span>Statistiques bénévoles</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item">
                     <a href="/?page=gestion_partenaires" class="sidebar-menu-link <?= $activePage === 'partenaires' ? 'active' : '' ?>">
                         <i class="bi bi-buildings"></i><span>Partenaires</span>
                     </a>

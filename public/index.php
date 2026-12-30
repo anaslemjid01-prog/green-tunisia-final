@@ -6,11 +6,13 @@ require_once __DIR__ . '/../config/bootstrap.php';
 
 $utilisateurs = new Utilisateur($pdo);
 $benevoles = new Benevole($pdo);
+$participations = new Participation($pdo);
 $roles = new Role($pdo);
 $activites = new Activite($pdo);
 $auth = new AuthController($pdo, $utilisateurs, $benevoles, $activites);
 $benevoleController = new BenevoleController($pdo, $utilisateurs, $benevoles);
-$participationController = new ParticipationController(new Participation($pdo), $benevoles);
+$participationController = new ParticipationController($participations, $benevoles);
+$benevoleStatistiqueController = new BenevoleStatistiqueController($pdo, $benevoles, $participations);
 $utilisateurController = new UtilisateurController($pdo, $utilisateurs, $roles, $activites, $benevoles);
 $roleController = new RoleController($pdo, $roles, $activites);
 $statistiqueController = new StatistiqueController($pdo, $utilisateurs, $activites);
@@ -38,7 +40,8 @@ $adminPages = [
     'dashboard', 'users', 'user_create', 'user_edit', 'user_show', 'roles', 'statistics',
     'gestion_partenaires', 'gestion_conventions', 'gestion_benevoles',
     'benevole_create', 'benevole_edit', 'gestion_participations',
-    'participation_create', 'participation_edit',
+    'participation_create', 'participation_edit', 'statistiques_benevoles',
+    'export_participations_pdf',
 ];
 if (in_array($page, $adminPages, true)) {
     $auth->requireAdmin();
@@ -98,6 +101,12 @@ switch ($page) {
         break;
     case 'statistics':
         $statistiqueController->statistics();
+        break;
+    case 'statistiques_benevoles':
+        $benevoleStatistiqueController->index();
+        break;
+    case 'export_participations_pdf':
+        $benevoleStatistiqueController->exportParticipationHistory();
         break;
     case 'partenaires':
         $partenaireController->index();
