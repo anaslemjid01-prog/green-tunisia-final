@@ -37,7 +37,8 @@ if (!in_array($page, $publicPages, true)) {
 $adminPages = [
     'dashboard', 'users', 'user_create', 'user_edit', 'user_show', 'roles', 'statistics',
     'gestion_partenaires', 'gestion_conventions', 'gestion_benevoles',
-    'benevole_create', 'benevole_edit',
+    'benevole_create', 'benevole_edit', 'gestion_participations',
+    'participation_create', 'participation_edit',
 ];
 if (in_array($page, $adminPages, true)) {
     $auth->requireAdmin();
@@ -125,6 +126,28 @@ switch ($page) {
             $benevoleController->update();
         }
         $benevoleController->editForm();
+        break;
+    case 'gestion_participations':
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            if ($action === 'delete') {
+                $participationController->deleteAdmin();
+            }
+            flash('error', 'Action invalide.');
+            redirect('/?page=gestion_participations');
+        }
+        $participationController->manage();
+        break;
+    case 'participation_create':
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $participationController->store();
+        }
+        $participationController->createForm();
+        break;
+    case 'participation_edit':
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $participationController->updateAdmin();
+        }
+        $participationController->editForm();
         break;
     case 'mes_participations':
         $participationController->index();

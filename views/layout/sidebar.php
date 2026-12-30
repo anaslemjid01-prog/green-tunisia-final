@@ -24,6 +24,11 @@
                     </a>
                 </li>
                 <li class="sidebar-menu-item">
+                    <a href="/?page=gestion_participations" class="sidebar-menu-link <?= str_starts_with($activePage, 'participation') || $activePage === 'gestion_participations' ? 'active' : '' ?>">
+                        <i class="bi bi-calendar-check"></i><span>Participations</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item">
                     <a href="/?page=roles" class="sidebar-menu-link <?= $activePage === 'roles' ? 'active' : '' ?>">
                         <i class="bi bi-shield-lock-fill"></i><span>Rôles</span>
                     </a>
