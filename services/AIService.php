@@ -160,7 +160,7 @@ INSTRUCTIONS;
                     'x-goog-api-key: ' . trim($apiKey),
                 ],
                 CURLOPT_CONNECTTIMEOUT => 10,
-                CURLOPT_TIMEOUT => 60,
+                CURLOPT_TIMEOUT => 120,
                 CURLOPT_SSL_VERIFYPEER => true,
                 CURLOPT_SSL_VERIFYHOST => 2,
             ]);

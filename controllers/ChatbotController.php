@@ -6,6 +6,7 @@ class ChatbotController
 {
     private const MAX_MESSAGE_LENGTH = 2000;
     private const MAX_REQUEST_BYTES = 16_384;
+    private const AI_REQUEST_EXECUTION_TIME_LIMIT_SECONDS = 750;
 
     public function __construct(
         private ChatConversation $conversations,
@@ -168,6 +169,9 @@ class ChatbotController
         }
 
         try {
+            if (!set_time_limit(self::AI_REQUEST_EXECUTION_TIME_LIMIT_SECONDS)) {
+                throw new RuntimeException('Could not extend the PHP execution time for the Gemini request.');
+            }
             $aiService = $this->aiService ?? new AIService();
             $reply = $aiService->generate($message);
         } catch (GeminiHttpException $exception) {

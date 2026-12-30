@@ -78,7 +78,7 @@
 
         var row = document.createElement('article');
         row.className = 'green-ai-message green-ai-message-assistant';
-        row.setAttribute('aria-label', 'GREEN AI prépare une réponse');
+        row.setAttribute('aria-label', 'GREEN AI réfléchit, cela peut prendre jusqu’à deux minutes...');
 
         var avatar = document.createElement('span');
         avatar.className = 'green-ai-avatar';
@@ -89,6 +89,7 @@
 
         var bubble = document.createElement('div');
         bubble.className = 'green-ai-bubble';
+        bubble.textContent = 'GREEN AI réfléchit, cela peut prendre jusqu’à deux minutes...';
         var typing = document.createElement('span');
         typing.className = 'green-ai-typing';
         typing.setAttribute('aria-hidden', 'true');
