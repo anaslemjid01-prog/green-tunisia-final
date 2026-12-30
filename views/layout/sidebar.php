@@ -19,6 +19,11 @@
                     </a>
                 </li>
                 <li class="sidebar-menu-item">
+                    <a href="/?page=gestion_benevoles" class="sidebar-menu-link <?= str_starts_with($activePage, 'benevole') || $activePage === 'gestion_benevoles' ? 'active' : '' ?>">
+                        <i class="bi bi-people-fill"></i><span>Bénévoles</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item">
                     <a href="/?page=roles" class="sidebar-menu-link <?= $activePage === 'roles' ? 'active' : '' ?>">
                         <i class="bi bi-shield-lock-fill"></i><span>Rôles</span>
                     </a>
