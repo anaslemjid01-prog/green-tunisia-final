@@ -24,6 +24,11 @@
                     </a>
                 </li>
                 <li class="sidebar-menu-item">
+                    <a href="/?page=gestion_campagnes" class="sidebar-menu-link <?= str_starts_with($activePage, 'campagne') || $activePage === 'gestion_campagnes' ? 'active' : '' ?>">
+                        <i class="bi bi-tree-fill"></i><span>Campagnes</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item">
                     <a href="/?page=gestion_participations" class="sidebar-menu-link <?= str_starts_with($activePage, 'participation') || $activePage === 'gestion_participations' ? 'active' : '' ?>">
                         <i class="bi bi-calendar-check"></i><span>Participations</span>
                     </a>
@@ -86,6 +91,7 @@
             <ul class="sidebar-menu-list">
                 <li class="sidebar-menu-item"><a href="/?page=partenaires" class="sidebar-menu-link"><i class="bi bi-buildings"></i><span>Partenaires</span></a></li>
                 <li class="sidebar-menu-item"><a href="/?page=conventions" class="sidebar-menu-link"><i class="bi bi-file-earmark-text"></i><span>Conventions</span></a></li>
+                <li class="sidebar-menu-item"><a href="/?page=campagnes" class="sidebar-menu-link"><i class="bi bi-tree-fill"></i><span>Campagnes</span></a></li>
                 <li class="sidebar-menu-item"><a href="/?page=faire_don" class="sidebar-menu-link"><i class="bi bi-heart-fill"></i><span>Faire un don</span></a></li>
                 <li class="sidebar-menu-item"><a href="/?page=articles" class="sidebar-menu-link"><i class="bi bi-newspaper"></i><span>Articles</span></a></li>
             </ul>

@@ -9,6 +9,9 @@ require __DIR__ . '/../layout/front_header.php';
     <h1>Mes participations</h1>
     <p>Consultez vos inscriptions aux campagnes et gérez vos prochaines participations.</p>
 </section>
+<div class="d-flex justify-content-end mb-3">
+    <a class="btn btn-outline-success" href="/?page=export_mes_participations_csv">Télécharger mon historique CSV</a>
+</div>
 
 <section class="mb-5">
     <h2 class="h4 mb-3">Campagnes disponibles</h2>
@@ -28,6 +31,8 @@ require __DIR__ . '/../layout/front_header.php';
                 </select>
                 <button class="btn btn-success text-nowrap" type="submit">Rejoindre</button>
             </div>
+            <label class="form-label mt-3" for="join-comment">Commentaire (facultatif)</label>
+            <input class="form-control" id="join-comment" name="commentaire" maxlength="255">
         </form>
     <?php else: ?>
         <p class="text-muted">Aucune campagne à rejoindre pour le moment.</p>
@@ -44,6 +49,7 @@ require __DIR__ . '/../layout/front_header.php';
                         <th scope="col">Campagne</th>
                         <th scope="col">Date</th>
                         <th scope="col">Lieu</th>
+                        <th scope="col">Statut</th>
                         <th scope="col">Actions</th>
                     </tr>
                 </thead>
@@ -54,9 +60,12 @@ require __DIR__ . '/../layout/front_header.php';
                             <td><?= e($participation['titre']) ?></td>
                             <td><?= e(date('d/m/Y', strtotime($participation['date_campagne']))) ?></td>
                             <td><?= e($participation['lieu'] ?? 'Non précisé') ?></td>
+                            <td><?= e($participation['statut']) ?></td>
                             <td>
                                 <?php if ($isPast): ?>
                                     <span class="text-muted">Campagne passée</span>
+                                <?php elseif ($participation['statut'] === 'Annulee'): ?>
+                                    <span class="text-muted">Participation annulée</span>
                                 <?php else: ?>
                                     <div class="d-flex flex-column flex-lg-row gap-2">
                                         <?php if ($availableCampaigns): ?>

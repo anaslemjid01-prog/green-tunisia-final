@@ -13,16 +13,19 @@ class BenevoleStatistiqueController
     public function index(): void
     {
         $benevoleCount = (int) $this->pdo->query('SELECT COUNT(*) FROM benevole')->fetchColumn();
-        $participationCount = (int) $this->pdo->query('SELECT COUNT(*) FROM participation')->fetchColumn();
+        $participationCount = (int) $this->pdo->query(
+            "SELECT COUNT(*) FROM participation WHERE statut <> 'Annulee'"
+        )->fetchColumn();
         $activeVolunteerCount = (int) $this->pdo->query(
-            'SELECT COUNT(DISTINCT id_benevole) FROM participation'
+            "SELECT COUNT(DISTINCT id_benevole) FROM participation WHERE statut <> 'Annulee'"
         )->fetchColumn();
         $campaignStats = $this->pdo->query(
-            'SELECT c.titre, COUNT(p.id_participation) AS participation_count
+            "SELECT c.titre,
+                    COUNT(CASE WHEN p.statut <> 'Annulee' THEN p.id_participation END) AS participation_count
              FROM campagne c
              LEFT JOIN participation p ON p.id_campagne = c.id_campagne
              GROUP BY c.id_campagne, c.titre, c.`date`
-             ORDER BY c.`date`, c.id_campagne'
+             ORDER BY c.`date`, c.id_campagne"
         )->fetchAll();
 
         require __DIR__ . '/../views/statistics/benevoles.php';
@@ -34,6 +37,10 @@ class BenevoleStatistiqueController
         $participations = $filterVolunteerId > 0
             ? $this->participations->getHistory($filterVolunteerId)
             : $this->participations->getHistory();
+        $participations = array_values(array_filter(
+            $participations,
+            static fn (array $p): bool => $p['statut'] !== 'Annulee'
+        ));
         $benevole = $filterVolunteerId > 0
             ? $this->benevoles->getById($filterVolunteerId)
             : null;

@@ -24,6 +24,7 @@ $pdo = new PDO($dsn, $config['user'], $config['password'], [
 require_once __DIR__ . '/../models/Utilisateur.php';
 require_once __DIR__ . '/../models/Role.php';
 require_once __DIR__ . '/../models/Benevole.php';
+require_once __DIR__ . '/../models/Campagne.php';
 require_once __DIR__ . '/../models/Participation.php';
 require_once __DIR__ . '/../models/Activite.php';
 require_once __DIR__ . '/../models/Partenaire.php';
@@ -38,6 +39,7 @@ require_once __DIR__ . '/../models/ChatConversation.php';
 require_once __DIR__ . '/../controllers/AuthController.php';
 require_once __DIR__ . '/../controllers/BenevoleController.php';
 require_once __DIR__ . '/../controllers/BenevoleStatistiqueController.php';
+require_once __DIR__ . '/../controllers/CampagneController.php';
 require_once __DIR__ . '/../controllers/ParticipationController.php';
 require_once __DIR__ . '/../controllers/UtilisateurController.php';
 require_once __DIR__ . '/../controllers/RoleController.php';

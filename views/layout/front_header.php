@@ -27,6 +27,7 @@
             <div class="navbar-nav ms-lg-4">
                 <a class="nav-link <?= $activePage === 'partenaires' ? 'active' : '' ?>" href="/?page=partenaires">Partenaires</a>
                 <a class="nav-link <?= $activePage === 'conventions' ? 'active' : '' ?>" href="/?page=conventions">Conventions</a>
+                <a class="nav-link <?= in_array($activePage, ['campagnes', 'campagne'], true) ? 'active' : '' ?>" href="/?page=campagnes">Campagnes</a>
                 <a class="nav-link <?= in_array($activePage, ['articles', 'article'], true) ? 'active' : '' ?>" href="/?page=articles">Articles</a>
                 <a class="nav-link <?= $activePage === 'faire_don' ? 'active' : '' ?>" href="/?page=faire_don">Faire un don</a>
                 <a class="nav-link <?= $activePage === 'chatbot' ? 'active' : '' ?>" href="/?page=chatbot">GREEN AI</a>

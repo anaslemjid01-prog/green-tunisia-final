@@ -6,12 +6,14 @@ require_once __DIR__ . '/../config/bootstrap.php';
 
 $utilisateurs = new Utilisateur($pdo);
 $benevoles = new Benevole($pdo);
+$campagnes = new Campagne($pdo);
 $participations = new Participation($pdo);
 $roles = new Role($pdo);
 $activites = new Activite($pdo);
 $auth = new AuthController($pdo, $utilisateurs, $benevoles, $activites);
 $benevoleController = new BenevoleController($pdo, $utilisateurs, $benevoles);
 $participationController = new ParticipationController($participations, $benevoles);
+$campagneController = new CampagneController($campagnes);
 $benevoleStatistiqueController = new BenevoleStatistiqueController($pdo, $benevoles, $participations);
 $utilisateurController = new UtilisateurController($pdo, $utilisateurs, $roles, $activites, $benevoles);
 $roleController = new RoleController($pdo, $roles, $activites);
@@ -42,7 +44,7 @@ if ($page === 'logout') {
     $auth->logout();
 }
 
-$publicPages = ['login', 'register', 'partenaires', 'conventions', 'faire_don', 'articles', 'article', 'chatbot', 'chatbot_api'];
+$publicPages = ['login', 'register', 'partenaires', 'conventions', 'faire_don', 'articles', 'article', 'campagnes', 'campagne', 'chatbot', 'chatbot_api'];
 if (!in_array($page, $publicPages, true)) {
     $auth->requireLogin();
 }
@@ -52,7 +54,8 @@ $adminPages = [
     'gestion_partenaires', 'gestion_conventions', 'gestion_benevoles',
     'benevole_create', 'benevole_edit', 'gestion_participations',
     'participation_create', 'participation_edit', 'statistiques_benevoles',
-    'export_participations_pdf', 'gestion_donateurs', 'gestion_dons',
+    'export_participations_pdf', 'export_participations_csv', 'gestion_donateurs', 'gestion_dons',
+    'gestion_campagnes', 'campagne_create', 'campagne_edit',
     'gestion_articles', 'article_create', 'article_edit', 'gestion_categories', 'gestion_commentaires',
 ];
 if (in_array($page, $adminPages, true)) {
@@ -125,6 +128,40 @@ switch ($page) {
         break;
     case 'conventions':
         $conventionController->index();
+        break;
+    case 'campagnes':
+        $campagneController->index();
+        break;
+    case 'campagne':
+        $campagneController->show();
+        break;
+    case 'gestion_campagnes':
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            if ($action === 'delete') {
+                $campagneController->delete();
+            }
+            flash('error', 'Action invalide.');
+            redirect('/?page=gestion_campagnes');
+        }
+        $campagneController->manage();
+        break;
+    case 'campagne_create':
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $campagneController->store();
+        }
+        $campagneController->createForm();
+        break;
+    case 'campagne_edit':
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $campagneController->update();
+        }
+        $campagneController->editForm();
+        break;
+    case 'export_participations_csv':
+        $participationController->exportCsvAdmin();
+        break;
+    case 'export_mes_participations_csv':
+        $participationController->exportCsvVolunteer();
         break;
     case 'articles':
         $articleController->index();
@@ -247,6 +284,8 @@ switch ($page) {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($action === 'delete') {
                 $participationController->deleteAdmin();
+            } elseif ($action === 'status') {
+                $participationController->updateStatusAdmin();
             }
             flash('error', 'Action invalide.');
             redirect('/?page=gestion_participations');

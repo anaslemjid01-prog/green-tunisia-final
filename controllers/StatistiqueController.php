@@ -21,6 +21,11 @@ class StatistiqueController
         if (!isset($allowed[$table])) {
             throw new InvalidArgumentException('Table non autorisée');
         }
+        if ($table === 'Participation') {
+            return (int) $this->pdo->query(
+                "SELECT COUNT(*) FROM Participation WHERE statut <> 'Annulee'"
+            )->fetchColumn();
+        }
         return (int) $this->pdo->query('SELECT COUNT(*) FROM ' . $allowed[$table])->fetchColumn();
     }
 
@@ -62,11 +67,12 @@ class StatistiqueController
     public function participationsByCampaign(): array
     {
         $stmt = $this->pdo->query(
-            'SELECT c.titre, COUNT(p.id_participation) AS total
+            "SELECT c.titre,
+                    COUNT(CASE WHEN p.statut <> 'Annulee' THEN p.id_participation END) AS total
              FROM Campagne c LEFT JOIN Participation p ON p.id_campagne = c.id_campagne
              GROUP BY c.id_campagne, c.titre
              ORDER BY total DESC
-             LIMIT 10'
+             LIMIT 10"
         );
         return $stmt->fetchAll();
     }

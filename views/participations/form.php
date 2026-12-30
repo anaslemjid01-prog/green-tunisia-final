@@ -35,6 +35,21 @@ require __DIR__ . '/../layout/sidebar.php';
                         </select>
                     </div>
                 <?php endif; ?>
+                <?php if (!$editing): ?>
+                    <div class="mb-3">
+                        <label class="form-label" for="initial-status">Statut initial</label>
+                        <select class="form-select" id="initial-status" name="statut">
+                            <option value="En attente">En attente</option>
+                            <option value="Confirmee">Confirmée</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="participation-comment">Commentaire (facultatif)</label>
+                        <textarea class="form-control" id="participation-comment" name="commentaire" maxlength="255" rows="3"></textarea>
+                    </div>
+                <?php elseif (!empty($participation['commentaire'])): ?>
+                    <p class="text-muted">Commentaire : <?= e($participation['commentaire']) ?></p>
+                <?php endif; ?>
                 <div class="mb-3">
                     <label class="form-label" for="campaign">Campagne</label>
                     <select class="form-select" id="campaign" name="id_campagne" required>

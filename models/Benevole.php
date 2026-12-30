@@ -19,10 +19,10 @@ class Benevole
     public function getAll(string $search = ''): array
     {
         $search = trim($search);
-        $sql = 'SELECT b.id_benevole, b.nom, b.prenom, b.email, b.telephone, b.id_user,
-                       COUNT(p.id_participation) AS nb_participations
+        $sql = "SELECT b.id_benevole, b.nom, b.prenom, b.email, b.telephone, b.id_user,
+                       COUNT(CASE WHEN p.statut <> 'Annulee' THEN p.id_participation END) AS nb_participations
                 FROM benevole b
-                LEFT JOIN participation p ON p.id_benevole = b.id_benevole';
+                LEFT JOIN participation p ON p.id_benevole = b.id_benevole";
         $params = [];
         if ($search !== '') {
             $sql .= ' WHERE b.nom LIKE :nom OR b.prenom LIKE :prenom

@@ -1,0 +1,40 @@
+.campaigns-feature .campaign-card {
+    border-color: #e2e8e4;
+}
+
+.campaigns-feature .campaign-facts {
+    display: grid;
+    grid-template-columns: minmax(7rem, auto) 1fr;
+    gap: .35rem .75rem;
+}
+
+.campaigns-feature .campaign-facts dt {
+    color: #64746a;
+    font-weight: 600;
+}
+
+.campaigns-feature .campaign-facts dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.campaigns-feature .campaign-facts-inline {
+    grid-template-columns: repeat(3, auto 1fr);
+}
+
+.campaigns-feature .campaign-description {
+    line-height: 1.75;
+    overflow-wrap: anywhere;
+}
+
+.campaigns-feature .campaign-capacity {
+    border: 1px solid #dfe9e1;
+    border-radius: .75rem;
+    background: #f7fbf8;
+}
+
+@media (max-width: 767.98px) {
+    .campaigns-feature .campaign-facts-inline {
+        grid-template-columns: minmax(6rem, auto) 1fr;
+    }
+}
