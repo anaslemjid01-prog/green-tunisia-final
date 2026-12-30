@@ -28,6 +28,8 @@ require_once __DIR__ . '/../models/Participation.php';
 require_once __DIR__ . '/../models/Activite.php';
 require_once __DIR__ . '/../models/Partenaire.php';
 require_once __DIR__ . '/../models/Convention.php';
+require_once __DIR__ . '/../models/Don.php';
+require_once __DIR__ . '/../models/Donateur.php';
 require_once __DIR__ . '/../models/ChatConversation.php';
 require_once __DIR__ . '/../controllers/AuthController.php';
 require_once __DIR__ . '/../controllers/BenevoleController.php';
@@ -38,6 +40,8 @@ require_once __DIR__ . '/../controllers/RoleController.php';
 require_once __DIR__ . '/../controllers/StatistiqueController.php';
 require_once __DIR__ . '/../controllers/PartenaireController.php';
 require_once __DIR__ . '/../controllers/ConventionController.php';
+require_once __DIR__ . '/../controllers/DonateurController.php';
+require_once __DIR__ . '/../controllers/DonController.php';
 require_once __DIR__ . '/../controllers/ChatbotController.php';
 require_once __DIR__ . '/../services/AIService.php';
 

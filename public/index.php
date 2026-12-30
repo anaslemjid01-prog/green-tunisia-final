@@ -18,6 +18,10 @@ $roleController = new RoleController($pdo, $roles, $activites);
 $statistiqueController = new StatistiqueController($pdo, $utilisateurs, $activites);
 $partenaireController = new PartenaireController(new Partenaire($pdo), $activites);
 $conventionController = new ConventionController(new Convention($pdo), new Partenaire($pdo), $activites);
+$donModel = new Don($pdo);
+$donateurModel = new Donateur($pdo);
+$donateurController = new DonateurController($donateurModel, $donModel);
+$donController = new DonController($pdo, $donModel, $donateurModel, $donateurController);
 $chatbotController = new ChatbotController(new ChatConversation($pdo));
 
 $defaultPage = !empty($_SESSION['user_id']) && is_admin() ? 'dashboard' : 'partenaires';
@@ -31,7 +35,7 @@ if ($page === 'logout') {
     $auth->logout();
 }
 
-$publicPages = ['login', 'register', 'partenaires', 'conventions', 'chatbot', 'chatbot_api'];
+$publicPages = ['login', 'register', 'partenaires', 'conventions', 'faire_don', 'chatbot', 'chatbot_api'];
 if (!in_array($page, $publicPages, true)) {
     $auth->requireLogin();
 }
@@ -41,7 +45,7 @@ $adminPages = [
     'gestion_partenaires', 'gestion_conventions', 'gestion_benevoles',
     'benevole_create', 'benevole_edit', 'gestion_participations',
     'participation_create', 'participation_edit', 'statistiques_benevoles',
-    'export_participations_pdf',
+    'export_participations_pdf', 'gestion_donateurs', 'gestion_dons',
 ];
 if (in_array($page, $adminPages, true)) {
     $auth->requireAdmin();
@@ -113,6 +117,42 @@ switch ($page) {
         break;
     case 'conventions':
         $conventionController->index();
+        break;
+    case 'faire_don':
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            $donController->storePublicDonation();
+        }
+        $donController->publicForm();
+        break;
+    case 'gestion_donateurs':
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            if ($action === 'update') {
+                $donateurController->updateDonor();
+            } elseif ($action === 'delete') {
+                $donateurController->deleteDonor();
+            } elseif ($action === 'create') {
+                $donateurController->createDonor();
+            } else {
+                flash('error', 'Action invalide.');
+                redirect('/?page=gestion_donateurs');
+            }
+        }
+        $donateurController->manageDonors();
+        break;
+    case 'gestion_dons':
+        if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            if ($action === 'update') {
+                $donController->updateDonation();
+            } elseif ($action === 'delete') {
+                $donController->deleteDonation();
+            } elseif ($action === 'create') {
+                $donController->createDonation();
+            } else {
+                flash('error', 'Action invalide.');
+                redirect('/?page=gestion_dons');
+            }
+        }
+        $donController->manageDonations();
         break;
     case 'gestion_benevoles':
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {

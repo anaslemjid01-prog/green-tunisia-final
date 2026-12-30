@@ -24,6 +24,7 @@
             <div class="navbar-nav ms-lg-4">
                 <a class="nav-link <?= $activePage === 'partenaires' ? 'active' : '' ?>" href="/?page=partenaires">Partenaires</a>
                 <a class="nav-link <?= $activePage === 'conventions' ? 'active' : '' ?>" href="/?page=conventions">Conventions</a>
+                <a class="nav-link <?= $activePage === 'faire_don' ? 'active' : '' ?>" href="/?page=faire_don">Faire un don</a>
                 <a class="nav-link <?= $activePage === 'chatbot' ? 'active' : '' ?>" href="/?page=chatbot">GREEN AI</a>
                 <?php if (!empty($_SESSION['user_id']) && strtolower((string) ($_SESSION['role'] ?? '')) === 'bénévole'): ?>
                     <a class="nav-link <?= $activePage === 'mes_participations' ? 'active' : '' ?>" href="/?page=mes_participations">Mes participations</a>

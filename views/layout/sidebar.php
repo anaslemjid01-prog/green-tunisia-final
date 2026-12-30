@@ -53,6 +53,16 @@
                         <i class="bi bi-file-earmark-text"></i><span>Conventions</span>
                     </a>
                 </li>
+                <li class="sidebar-menu-item">
+                    <a href="/?page=gestion_donateurs" class="sidebar-menu-link <?= $activePage === 'gestion_donateurs' ? 'active' : '' ?>">
+                        <i class="bi bi-person-heart"></i><span>Donateurs</span>
+                    </a>
+                </li>
+                <li class="sidebar-menu-item">
+                    <a href="/?page=gestion_dons" class="sidebar-menu-link <?= $activePage === 'gestion_dons' ? 'active' : '' ?>">
+                        <i class="bi bi-cash-coin"></i><span>Dons</span>
+                    </a>
+                </li>
             </ul>
         </div>
         <?php else: ?>
@@ -61,6 +71,7 @@
             <ul class="sidebar-menu-list">
                 <li class="sidebar-menu-item"><a href="/?page=partenaires" class="sidebar-menu-link"><i class="bi bi-buildings"></i><span>Partenaires</span></a></li>
                 <li class="sidebar-menu-item"><a href="/?page=conventions" class="sidebar-menu-link"><i class="bi bi-file-earmark-text"></i><span>Conventions</span></a></li>
+                <li class="sidebar-menu-item"><a href="/?page=faire_don" class="sidebar-menu-link"><i class="bi bi-heart-fill"></i><span>Faire un don</span></a></li>
             </ul>
         </div>
         <?php endif; ?>
